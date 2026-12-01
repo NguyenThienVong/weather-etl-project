@@ -5,6 +5,7 @@ An end-to-end data engineering project that collects current weather for Ho Chi 
 ## Architecture
 
 [Open the Weather ETL architecture diagram in Lucidchart](https://lucid.app/lucidchart/c9dfcf0c-0c62-4f41-88e7-f88123487cef/edit?viewport_loc=-40%2C-214%2C1400%2C938%2C0_0&invitationId=inv_7552b718-3a54-4bb5-9042-16397011eedb)
+<img width="778" height="333" alt="image" src="https://github.com/user-attachments/assets/bcaee774-ac8d-4c6e-96ae-9c95eea0df17" />
 
 The link opens the Lucidchart diagram editor. To embed a rendered image here, replace it with a publicly accessible image URL; the provided URL is an editor link, not a direct image URL.
 
