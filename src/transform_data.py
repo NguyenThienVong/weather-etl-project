@@ -86,9 +86,10 @@ def normalize_datetime_columns(df: pd.DataFrame, columns_names:list[str]) -> pd.
         df[name] = pd.to_datetime(df[name], unit='s', utc=True).dt.tz_convert('Asia/Ho_Chi_Minh')
     return df
 
-def data_transformations():
+def data_transformations(input_path: Path | str | None = None, output_path: Path | str | None = None):
     logging.info("Starting weather transformation")
-    df = create_dataframe(path_name)
+    target_input = Path(input_path) if input_path is not None else path_name
+    df = create_dataframe(target_input)
     df = normalize_weather_columns(df)
     df = drop_columns(df, columns_name_to_drop)
     df = rename_columns(df, columns_names_to_rename)
@@ -97,4 +98,14 @@ def data_transformations():
         f"Transformation completed. "
         f"Rows: {len(df)}, Columns: {len(df.columns)}"
     )
+    
+    if output_path is not None:
+        output_path = Path(output_path)
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+
+        df.to_parquet(output_path, index=False)
+
+        logging.info(f"Parquet saved: {output_path}")
+
+        return str(output_path)
     return df

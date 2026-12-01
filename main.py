@@ -18,43 +18,65 @@ if not API_KEY:
     raise ValueError("API key not found in .env")
 url = 'https://api.openweathermap.org/data/2.5/weather'
 
-params = {
-    'q': 'Ho Chi Minh City,VN',
-    'units': 'metric',
-    'appid': API_KEY
-}
 table_name = 'weather_data'
+
 def pipeline():
 
     try:
-
         logging.info("=" * 60)
         logging.info("STARTING WEATHER ETL PIPELINE")
         logging.info("=" * 60)
 
-        # 1. EXTRACT
-        logging.info("STEP 1: EXTRACT")
+        cities = [
+            'Ho Chi Minh City,VN',
+            'Hanoi,VN',
+            'Da Nang,VN',
+            'Binh Dinh,VN'
+        ]
 
-        extract_weather_data(
-            url,
-            params
-        )
+        dataframes = []
 
-        # 2. TRANSFORM
-        logging.info("STEP 2: TRANSFORM")
+        for city in cities:
 
-        df = data_transformations()
+            city_slug = city.lower().replace(' ', '_').replace(',', '_')
 
-        logging.info(
-            f"Transformed {len(df)} rows"
-        )
+            # 1. EXTRACT
+            logging.info(f"STEP 1: EXTRACT - {city}")
+
+            json_path = Path('data') / 'bronze' / f'{city_slug}.json'
+
+            extract_weather_data(
+                url,
+                city=city,
+                output_path=json_path
+            )
+
+            # 2. TRANSFORM
+            logging.info(f"STEP 2: TRANSFORM - {city}")
+
+            parquet_path = Path('data') / 'silver' / f'{city_slug}.parquet'
+
+            data_transformations(
+                input_path=json_path,
+                output_path=parquet_path
+            )
+
+            # Read transformed data
+            import pandas as pd
+
+            df = pd.read_parquet(parquet_path)
+            dataframes.append(df)
 
         # 3. LOAD
         logging.info("STEP 3: LOAD")
 
+        full_df = pd.concat(dataframes, ignore_index=True)
+
+        logging.info(f"Total transformed rows: {len(full_df)}")
+
         load_data(
             table_name,
-            df
+            full_df
         )
 
         logging.info("=" * 60)
@@ -62,13 +84,10 @@ def pipeline():
         logging.info("=" * 60)
 
     except Exception:
-
-        logging.exception(
-            "WEATHER ETL PIPELINE FAILED"
-        )
-
+        logging.exception("WEATHER ETL PIPELINE FAILED")
         raise
 
 
 if __name__ == "__main__":
     pipeline()
+
